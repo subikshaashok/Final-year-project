@@ -1,0 +1,22 @@
+// This is like RAM, this is small memory used in FPGA. 
+//Small memory inside FPGA
+module bram #(
+    parameter Data_width = 32,  //Data of data you can store in each mem location
+    parameter Address_width = 10)(  // memory location 
+    input  wire clk, //this is synchronous memory
+    input  wire we,//write enable(we=1 write, we=0 read)
+    input  wire [Address_width-1:0]address,// address width
+    input  wire [Data_width-1:0]din,//data to write
+    output reg  [Data_width-1:0]dout //data to read
+);
+    localparam Depth = (1 << Address_width); // fixed  varible(1024 for 10)
+    reg [Data_width-1:0] mem [0:Depth-1]; //memory
+    always @(posedge clk) begin
+        if (we) begin   //we=1 
+            mem[address] <= din; //eg:mem 2 = 10101010(write)
+            dout <= din; //new data 10101010 is ready to read
+        end else begin //we=0
+           dout <= mem[address]; //read
+        end
+    end
+endmodule
